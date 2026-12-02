@@ -1357,8 +1357,10 @@ function renderKaraokeLine() {
     if (karaokeLines[i].time <= t + 0.08) idx = i;
     else break;
   }
-  karaokePrev.textContent = idx > 0 ? karaokeLines[idx - 1].text : "";
-  karaokeNext.textContent = idx < karaokeLines.length - 1 ? karaokeLines[idx + 1].text : "";
+  // A "♪" line (a music break, from the mini's timing) is never shown as the line before or after.
+  const sung = (i) => (i >= 0 && i < karaokeLines.length && karaokeLines[i].text.trim() !== "♪" ? karaokeLines[i].text : "");
+  karaokePrev.textContent = sung(idx - 1) || sung(idx - 2);
+  karaokeNext.textContent = sung(idx + 1) || sung(idx + 2);
 
   const cur = karaokeLines[idx];
   if (cur && cur.words && cur.words.length) {
