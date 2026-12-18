@@ -13,7 +13,7 @@ const server = http.createServer(app);
 const PORT = process.env.PORT || 3000;
 
 /** bump on deploy */
-const REVISION = "v375-callfriend-pages";
+const REVISION = "v376-slow-reveal-module";
 
 // Persistence (v87): room settings/messages used to live in memory only, so
 // every deploy (server restart) wiped them back to hardcoded defaults. Now
@@ -2552,7 +2552,7 @@ const MYSTIO_MODULES = [
   ["audience", "Audience Page"], ["voice", "Voice & Conversation"], ["chatgpt", "ChatGPT"],
   ["notes", "Notes"], ["notes_wordassoc", "Word association"], ["notes_covert", "Covert name"], ["calculator", "Calculator"], ["stopwatch", "Stopwatch"], ["phone", "Phone"],
   ["readers", "Camera Readers"], ["cardphoto", "Card in a Photo"], ["video", "Video Recorder"],
-  ["photostudio", "Photo Studio"], ["song", "Song, Spotify & YouTube"], ["lookups", "AI Lookups (Famous for, Movie, T9 name)"],
+  ["photostudio", "Photo Studio"], ["song", "Song, Spotify & YouTube"], ["song_slow", "Slow Reveal"], ["lookups", "AI Lookups (Famous for, Movie, T9 name)"],
   ["routinemaker", "Routine Maker"], ["inject", "Inject"], ["injectprint", "Print Inject photos"], ["instagram", "Instagram"],
   ["wififlood", "Wi-Fi Flood"], ["timehacker", "Time Hacker"], ["mentalvoice", "Mental Voice"],
   ["letterbook", "Letter Mode & Book Test"], ["acrostic", "Acrostic Names"], ["india", "Indian options"],
@@ -2574,13 +2574,22 @@ const MYSTIO_MODULES = [
 const MYSTIO_IDS = new Set(MYSTIO_MODULES.map(m => m[0]));
 // Sub-features (Shine, 2026-11-01): each needs its parent module and is
 // dropped from anyone without it. The app applies the same rule.
-const MYSTIO_PARENT = { notes_wordassoc: "notes", notes_covert: "notes" };
+const MYSTIO_PARENT = { notes_wordassoc: "notes", notes_covert: "notes", song_slow: "song" };
 // v338 called it wordassoc for a few hours.
 for (const p of Object.values(mystioAccess.profiles)) {
   if (Array.isArray(p.modules) && p.modules.includes("wordassoc")) {
     p.modules = p.modules.map(m => m === "wordassoc" ? "notes_wordassoc" : m);
     mystioMigrated = true;
   }
+}
+// v376 (Shine, 2026-12-17: "add to Greg's profile"): Slow Reveal on Greg's profile, once.
+// The marker keeps a later untick in /mystio/admin from being undone at the next boot.
+if (!mystioAccess.migrations) mystioAccess.migrations = {};
+if (!mystioAccess.migrations.songSlowGreg) {
+  const g = mystioAccess.profiles.p39b2edbe;
+  if (g && Array.isArray(g.modules) && !g.modules.includes("song_slow")) g.modules.push("song_slow");
+  mystioAccess.migrations.songSlowGreg = true;
+  mystioMigrated = true;
 }
 if (mystioMigrated) saveMystioAccess();
 
